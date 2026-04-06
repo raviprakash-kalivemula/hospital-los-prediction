@@ -4,7 +4,7 @@ services:
     env: python
     plan: free
     buildCommand: pip install -r requirements.txt
-    startCommand: python manage.py migrate && python manage.py collectstatic --noinput && gunicorn hospital_los.wsgi:application
+    startCommand: python manage.py migrate && python manage.py collectstatic --noinput && python manage.py bootstrap_admin && gunicorn hospital_los.wsgi:application
     envVars:
       - key: DEBUG
         value: false
@@ -12,6 +12,12 @@ services:
         value: 3.12.0
       - key: SECRET_KEY
         generateValue: true
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
 
 databases:
   - name: hslength-db

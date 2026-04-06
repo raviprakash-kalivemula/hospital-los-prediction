@@ -127,6 +127,20 @@ This project is now set up for Render.
 - `DEBUG=False`
 - `DATABASE_URL` for PostgreSQL on the host platform
 
+### Optional Admin Bootstrap (No Shell Needed)
+
+On Render free tier, shell access is unavailable. You can auto-create an admin user on deploy by setting:
+
+- `ADMIN_USERNAME`
+- `ADMIN_EMAIL`
+- `ADMIN_PASSWORD`
+
+The startup command runs `python manage.py bootstrap_admin` and will create or update this account with:
+
+- `role=admin`
+- `is_staff=True`
+- `is_superuser=True`
+
 ### Render Build Settings
 
 - Build command: `pip install -r requirements.txt`
