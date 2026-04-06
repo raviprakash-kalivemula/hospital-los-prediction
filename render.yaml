@@ -4,8 +4,7 @@ services:
     env: python
     plan: free
     buildCommand: pip install -r requirements.txt
-    preDeployCommand: python manage.py migrate && python manage.py collectstatic --noinput
-    startCommand: gunicorn hospital_los.wsgi:application
+    startCommand: python manage.py migrate && python manage.py collectstatic --noinput && gunicorn hospital_los.wsgi:application
     envVars:
       - key: DEBUG
         value: false
