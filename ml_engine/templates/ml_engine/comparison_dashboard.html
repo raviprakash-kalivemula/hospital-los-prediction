@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Model Comparison{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <div>
+            <h3><i class="bi bi-bar-chart-line me-2"></i>Model Comparison Dashboard</h3>
+            <p class="text-muted mb-0">Compare performance of all trained models</p>
+        </div>
+        <div>
+            <div class="btn-group me-2">
+                <a href="?task=classification" class="btn btn-{% if task_type == 'classification' %}primary{% else %}outline-primary{% endif %}">Classification</a>
+                <a href="?task=regression" class="btn btn-{% if task_type == 'regression' %}primary{% else %}outline-primary{% endif %}">Regression</a>
+            </div>
+            <a href="{% url 'ml_engine:train' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Train New</a>
+        </div>
+    </div>
+</div>
+
+{% if not runs %}
+<div class="alert alert-info"><i class="bi bi-info-circle me-2"></i>No {{ task_type }} training runs yet. Train a model to see results.</div>
+{% else %}
+
+<!-- Models Table -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header {% if task_type == 'classification' %}bg-primary{% else %}bg-success{% endif %} text-white">
+        <h6 class="mb-0">
+            {% if task_type == 'classification' %}
+            <i class="bi bi-tags me-2"></i>Classification Models
+            {% else %}
+            <i class="bi bi-graph-up me-2"></i>Regression Models
+            {% endif %}
+        </h6>
+    </div>
+    <div class="card-body table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Model</th>
+                    <th>Dataset</th>
+                    {% if task_type == 'classification' %}
+                    <th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1 Score</th><th>CV Score</th>
+                    {% else %}
+                    <th>MAE</th><th>RMSE</th><th>R&sup2;</th><th>CV Score</th>
+                    {% endif %}
+                    <th>Training Time</th><th>Status</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for run in runs %}
+                <tr class="{% if run.is_production %}table-success{% endif %}">
+                    <td>
+                        <strong>{{ run.get_model_type_display }}</strong>
+                        {% if run.is_production %}<span class="badge bg-success ms-1">Production</span>{% endif %}
+                    </td>
+                    <td>{{ run.dataset.name|truncatechars:20 }}</td>
+                    {% if task_type == 'classification' %}
+                    <td><span class="badge bg-{% if run.metrics.accuracy >= 0.85 %}success{% elif run.metrics.accuracy >= 0.7 %}warning{% else %}danger{% endif %} fs-6">{{ run.metrics.accuracy|floatformat:4 }}</span></td>
+                    <td>{{ run.metrics.precision|floatformat:4|default:"-" }}</td>
+                    <td>{{ run.metrics.recall|floatformat:4|default:"-" }}</td>
+                    <td>{{ run.metrics.f1_score|floatformat:4|default:"-" }}</td>
+                    <td>{{ run.metrics.cv_accuracy_mean|floatformat:4|default:"-" }} &pm; {{ run.metrics.cv_accuracy_std|floatformat:4|default:"-" }}</td>
+                    {% else %}
+                    <td>{{ run.metrics.mae|floatformat:3|default:"-" }}</td>
+                    <td>{{ run.metrics.rmse|floatformat:3|default:"-" }}</td>
+                    <td><span class="badge bg-{% if run.metrics.r2_score >= 0.8 %}success{% elif run.metrics.r2_score >= 0.5 %}warning{% else %}danger{% endif %} fs-6">{{ run.metrics.r2_score|floatformat:4 }}</span></td>
+                    <td>{{ run.metrics.cv_r2_mean|floatformat:4|default:"-" }} &pm; {{ run.metrics.cv_r2_std|floatformat:4|default:"-" }}</td>
+                    {% endif %}
+                    <td>{{ run.training_time|floatformat:1 }}s</td>
+                    <td><span class="badge bg-{{ run.status }}">{{ run.status }}</span></td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <a href="{% url 'ml_engine:run_detail' run.id %}" class="btn btn-outline-primary" title="Details"><i class="bi bi-eye"></i></a>
+                            {% if not run.is_production %}
+                            <form method="POST" action="{% url 'ml_engine:set_production' run.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <button class="btn btn-outline-success" title="Set Production"><i class="bi bi-check-circle"></i></button>
+                            </form>
+                            {% endif %}
+                            <form method="POST" action="{% url 'ml_engine:delete_run' run.id %}" class="d-inline" onsubmit="return confirm('Delete this run?')">
+                                {% csrf_token %}
+                                <button class="btn btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Comparison Chart -->
+{% if comparison_data %}
+<div class="card shadow-sm mb-4">
+    <div class="card-header"><h6 class="mb-0"><i class="bi bi-bar-chart me-2"></i>Visual Comparison</h6></div>
+    <div class="card-body">
+        <div id="comparisonChart"></div>
+    </div>
+</div>
+{% endif %}
+
+{% endif %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    {% if comparison_data %}
+    try {
+        var data = JSON.parse('{{ comparison_data|escapejs }}');
+        if (data.length > 0) {
+            var modelNames = data.map(function(d) { return d.model; });
+            var traces = [];
+            var colors = ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b'];
+            {% if task_type == 'classification' %}
+            var metrics = ['accuracy', 'precision', 'recall', 'f1_score'];
+            var labels = ['Accuracy', 'Precision', 'Recall', 'F1 Score'];
+            {% else %}
+            var metrics = ['mae', 'rmse', 'r2_score'];
+            var labels = ['MAE', 'RMSE', 'R² Score'];
+            {% endif %}
+            metrics.forEach(function(key, i) {
+                traces.push({
+                    name: labels[i],
+                    x: modelNames,
+                    y: data.map(function(d) { return d[key] || 0; }),
+                    type: 'bar',
+                    text: data.map(function(d) { return (d[key] || 0).toFixed(4); }),
+                    textposition: 'auto',
+                    marker: { color: colors[i % colors.length] }
+                });
+            });
+            Plotly.newPlot('comparisonChart', traces, {
+                title: 'Model Comparison ({{ task_type|title }})',
+                barmode: 'group',
+                xaxis: { title: 'Model' },
+                yaxis: { title: 'Score' },
+                height: 450,
+                legend: { orientation: 'h', yanchor: 'bottom', y: 1.02, xanchor: 'right', x: 1 },
+                plot_bgcolor: 'rgba(0,0,0,0)'
+            }, {responsive: true});
+        }
+    } catch(e) { console.warn('Comparison chart error:', e); }
+    {% endif %}
+});
+</script>
+{% endblock %}

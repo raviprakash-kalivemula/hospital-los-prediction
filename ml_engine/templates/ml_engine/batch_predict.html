@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Batch Prediction{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h3><i class="bi bi-people me-2"></i>Batch Prediction</h3>
+        <p class="text-muted">Upload a CSV file to predict LOS for multiple patients at once</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                {% if not has_model %}
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle me-2"></i>No production model set.
+                    <a href="{% url 'ml_engine:comparison' %}">Set a production model</a> first.
+                </div>
+                {% else %}
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label class="form-label">Upload Patient CSV</label>
+                        <input type="file" name="batch_file" class="form-control" accept=".csv" required>
+                        <div class="form-text">CSV must contain the same feature columns used during training.</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-upload me-2"></i>Run Batch Prediction
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm bg-light">
+            <div class="card-body">
+                <h6><i class="bi bi-info-circle me-2"></i>Required CSV Columns</h6>
+                <ul class="small mb-0">
+                    <li>age</li>
+                    <li>gender (Male/Female)</li>
+                    <li>admission_type (Emergency/Urgent/Elective)</li>
+                    <li>diagnosis (e.g. Pneumonia, Sepsis)</li>
+                    <li>insurance (Private/Medicare/Medicaid/Self-Pay)</li>
+                    <li>prev_hospitalizations</li>
+                    <li>icu_admission</li>
+                    <li>diabetes, heart_disease, hypertension, copd, kidney_disease, obesity</li>
+                    <li>wbc_count, hemoglobin, creatinine, blood_glucose</li>
+                    <li>heart_rate, systolic_bp, temperature, respiratory_rate</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

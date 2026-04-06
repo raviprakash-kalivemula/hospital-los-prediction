@@ -1,0 +1,93 @@
+age,gender,insurance,admission_type,diagnosis,prev_hospitalizations,icu_admission,diabetes,heart_disease,hypertension,copd,kidney_disease,obesity,comorbidity_count,wbc_count,hemoglobin,creatinine,blood_glucose,heart_rate,systolic_bp,temperature,respiratory_rate,length_of_stay,los_category
+67,Male,Medicare,Emergency,Heart Failure,3,0,1,1,1,0,0,0,3,9.2,12.1,1.3,145,88,142,37.7,18,8,Long
+45,Female,Private,Elective,Appendicitis,0,0,0,0,0,0,0,0,0,7.1,13.8,0.9,95,72,118,36.9,14,2,Short
+78,Male,Medicare,Emergency,Sepsis,5,1,1,0,1,1,1,0,4,15.8,10.2,2.1,180,102,158,38.4,24,14,Critical
+32,Female,Private,Urgent,Pneumonia,1,0,0,0,0,0,0,0,0,8.5,14.2,0.8,88,68,110,37.2,16,4,Medium
+55,Male,Medicaid,Emergency,Stroke,2,1,0,0,1,0,0,0,1,11.3,11.5,1.0,105,95,148,37.5,22,10,Long
+71,Female,Medicare,Emergency,Acute MI,4,1,1,1,1,0,0,1,4,12.6,10.8,1.5,210,108,165,37.3,20,12,Long
+28,Male,Private,Elective,Cellulitis,0,0,0,0,0,0,0,0,0,9.8,15.0,0.7,92,70,115,37.8,16,3,Short
+63,Female,Private,Urgent,GI Bleeding,2,0,1,0,1,0,0,1,3,10.2,11.0,1.2,155,82,138,37.0,18,6,Medium
+82,Male,Medicare,Emergency,COPD,6,0,0,1,1,1,0,0,3,8.9,10.5,1.8,110,78,150,37.2,20,9,Long
+41,Female,Self-Pay,Elective,UTI,0,0,0,0,0,0,0,0,0,6.5,14.5,0.6,85,65,115,37.0,14,2,Short
+59,Male,Medicare,Emergency,Pancreatitis,1,0,1,0,1,0,0,1,3,13.4,12.0,1.4,165,90,140,37.6,18,7,Medium
+74,Female,Medicare,Urgent,Hip Fracture,3,0,0,1,1,0,1,0,3,7.8,10.9,1.7,100,75,155,37.1,16,8,Long
+36,Male,Private,Elective,Asthma Exacerbation,1,0,0,0,0,0,0,0,0,8.2,15.1,0.7,90,78,118,37.0,20,3,Short
+88,Female,Medicare,Emergency,Sepsis,7,1,1,1,1,1,1,0,5,18.2,9.5,3.2,200,115,170,39.1,28,18,Critical
+50,Male,Medicaid,Urgent,Diabetes Complications,2,0,1,0,1,0,0,1,3,9.0,13.0,1.1,250,82,135,37.0,16,5,Medium
+65,Female,Private,Emergency,DVT/PE,1,0,0,0,1,0,0,0,1,11.0,11.8,1.0,100,95,142,37.3,22,6,Medium
+43,Male,Self-Pay,Elective,Surgical Recovery,0,0,0,0,0,0,0,0,0,7.5,14.8,0.8,95,70,120,37.0,14,4,Medium
+77,Female,Medicare,Emergency,Kidney Failure,4,1,1,0,1,0,1,0,3,10.5,9.8,4.5,130,88,160,37.4,18,11,Long
+38,Male,Private,Urgent,Trauma,0,1,0,0,0,0,0,0,0,12.0,13.5,0.9,100,100,110,37.1,20,7,Medium
+69,Female,Medicare,Emergency,Cancer Treatment,2,0,0,0,1,0,0,0,1,5.2,10.0,1.3,110,75,135,37.2,16,9,Long
+52,Male,Private,Elective,Liver Disease,1,0,0,0,0,0,0,1,1,8.8,12.5,1.1,105,80,125,37.0,16,6,Medium
+81,Female,Medicare,Emergency,Heart Failure,5,1,1,1,1,1,0,0,4,11.5,9.5,2.0,150,100,165,37.5,22,15,Critical
+29,Male,Self-Pay,Elective,Appendicitis,0,0,0,0,0,0,0,0,0,10.8,15.2,0.7,88,72,115,37.1,16,2,Short
+60,Female,Medicaid,Urgent,Pneumonia,2,0,1,0,1,0,0,0,2,14.2,11.5,1.0,130,85,138,38.2,20,6,Medium
+73,Male,Medicare,Emergency,Stroke,3,1,0,1,1,0,0,0,2,9.5,11.0,1.6,115,98,155,37.3,18,11,Long
+47,Female,Private,Elective,UTI,0,0,0,0,0,0,0,0,0,7.0,13.9,0.8,92,68,118,37.0,14,2,Short
+85,Male,Medicare,Emergency,COPD,4,0,1,1,1,1,0,0,4,10.0,10.2,1.9,125,80,148,37.4,24,10,Long
+34,Female,Private,Urgent,Cellulitis,0,0,0,0,0,0,0,0,0,12.5,14.0,0.7,90,75,120,38.0,16,3,Short
+57,Male,Medicaid,Emergency,GI Bleeding,1,0,0,0,1,0,0,1,2,8.5,10.5,1.2,140,88,142,37.0,18,5,Medium
+76,Female,Medicare,Emergency,Acute MI,3,1,1,0,1,0,1,0,3,9.8,10.0,2.5,160,110,170,37.2,20,13,Long
+42,Male,Private,Elective,Asthma Exacerbation,0,0,0,0,0,0,0,0,0,7.8,14.5,0.8,95,72,115,37.0,18,2,Short
+66,Female,Medicare,Urgent,Pancreatitis,2,0,1,0,1,0,0,0,2,11.8,11.8,1.3,135,82,140,37.5,18,7,Medium
+90,Male,Medicare,Emergency,Sepsis,6,1,1,1,1,1,1,0,5,17.5,8.8,3.8,190,112,175,39.2,26,20,Critical
+54,Female,Private,Elective,Surgical Recovery,1,0,0,0,0,0,0,0,0,7.2,13.5,0.9,100,70,125,37.0,14,4,Medium
+70,Male,Medicare,Emergency,Kidney Failure,3,0,1,0,1,0,1,0,3,9.5,10.5,3.0,145,85,150,37.3,18,9,Long
+25,Female,Self-Pay,Elective,UTI,0,0,0,0,0,0,0,0,0,6.8,14.8,0.6,82,65,110,37.0,14,1,Short
+79,Male,Medicare,Emergency,Heart Failure,4,1,1,1,1,0,0,0,3,10.8,10.0,1.8,155,95,160,37.4,22,14,Critical
+48,Female,Private,Urgent,DVT/PE,1,0,0,0,0,0,0,0,0,9.0,13.2,0.9,98,80,130,37.0,16,5,Medium
+62,Male,Medicaid,Emergency,Trauma,1,1,0,0,1,0,0,0,1,11.5,12.0,1.1,105,98,145,37.2,22,8,Long
+83,Female,Medicare,Emergency,Cancer Treatment,3,0,1,0,1,1,0,0,3,4.8,9.2,1.5,120,72,140,37.1,16,10,Long
+37,Male,Private,Elective,Appendicitis,0,0,0,0,0,0,0,0,0,10.2,15.0,0.7,90,70,118,37.1,16,2,Short
+56,Female,Private,Emergency,Pneumonia,1,0,0,0,1,0,0,0,1,13.5,12.5,1.0,105,85,135,38.5,20,5,Medium
+72,Male,Medicare,Urgent,COPD,3,0,0,1,1,1,0,0,3,8.5,11.0,1.4,110,78,145,37.2,22,8,Long
+44,Female,Medicaid,Elective,Diabetes Complications,1,0,1,0,0,0,0,1,2,8.0,13.0,1.0,220,75,128,37.0,16,4,Medium
+87,Male,Medicare,Emergency,Stroke,5,1,1,1,1,0,1,0,4,10.5,9.5,2.5,140,105,168,37.5,20,16,Critical
+33,Female,Private,Elective,Cellulitis,0,0,0,0,0,0,0,0,0,11.2,14.5,0.7,88,72,115,37.8,14,3,Short
+58,Male,Self-Pay,Emergency,GI Bleeding,2,0,0,0,1,0,0,0,1,9.5,11.2,1.2,130,85,140,37.0,18,6,Medium
+75,Female,Medicare,Emergency,Hip Fracture,2,0,0,1,1,0,0,0,2,7.5,10.5,1.6,100,78,148,37.1,16,8,Long
+40,Male,Private,Urgent,Liver Disease,1,0,0,0,0,0,0,1,1,9.8,13.5,1.0,115,78,125,37.0,16,5,Medium
+68,Female,Medicare,Emergency,Acute MI,3,1,1,0,1,0,0,0,2,11.0,10.8,1.5,170,102,162,37.3,20,11,Long
+26,Male,Private,Elective,Asthma Exacerbation,0,0,0,0,0,0,0,0,0,8.0,15.0,0.7,90,70,118,37.0,16,2,Short
+64,Female,Medicaid,Urgent,Heart Failure,2,0,1,1,1,0,0,0,3,10.0,11.5,1.3,140,88,142,37.2,18,7,Medium
+80,Male,Medicare,Emergency,Sepsis,4,1,1,0,1,1,1,0,4,16.5,9.0,3.5,185,108,170,39.0,26,17,Critical
+46,Female,Private,Elective,Surgical Recovery,0,0,0,0,0,0,0,0,0,7.0,14.0,0.8,95,68,120,37.0,14,3,Short
+53,Male,Private,Emergency,DVT/PE,1,0,0,0,0,0,0,0,0,10.5,12.8,1.0,100,90,135,37.2,20,5,Medium
+86,Female,Medicare,Emergency,Kidney Failure,5,1,1,1,1,0,1,0,4,9.8,8.5,4.0,155,95,165,37.5,18,15,Critical
+31,Male,Self-Pay,Urgent,Pneumonia,0,0,0,0,0,0,0,0,0,12.0,14.5,0.8,88,78,118,38.0,18,3,Short
+61,Female,Medicaid,Emergency,Cancer Treatment,2,0,0,0,1,0,0,0,1,5.5,10.5,1.2,105,75,138,37.1,16,8,Long
+74,Male,Medicare,Emergency,COPD,3,0,0,1,1,1,0,0,3,9.0,10.8,1.7,115,80,150,37.3,22,9,Long
+39,Female,Private,Elective,UTI,0,0,0,0,0,0,0,0,0,6.5,14.2,0.7,85,65,112,37.0,14,2,Short
+92,Male,Medicare,Emergency,Stroke,7,1,1,1,1,1,0,0,4,10.8,8.0,2.8,165,100,175,37.6,22,19,Critical
+49,Female,Private,Urgent,Pancreatitis,1,0,0,0,0,0,0,0,0,11.5,13.0,1.1,110,80,130,37.4,18,5,Medium
+24,Male,Private,Elective,Appendicitis,0,0,0,0,0,0,0,0,0,9.5,15.5,0.6,88,68,115,37.0,14,2,Short
+71,Female,Medicare,Emergency,Diabetes Complications,3,0,1,0,1,0,0,1,3,8.8,11.0,1.5,235,82,145,37.2,18,8,Long
+58,Male,Medicaid,Emergency,Trauma,1,1,0,0,0,0,0,0,0,12.8,12.5,1.0,100,100,135,37.3,22,7,Medium
+84,Female,Medicare,Emergency,Heart Failure,5,1,1,1,1,1,0,0,4,11.0,9.0,2.2,160,98,168,37.5,20,16,Critical
+35,Male,Private,Elective,Cellulitis,0,0,0,0,0,0,0,0,0,10.5,14.8,0.7,92,72,118,37.6,16,3,Short
+66,Female,Medicare,Urgent,GI Bleeding,2,0,0,0,1,0,0,0,1,9.0,11.5,1.3,125,80,138,37.0,18,6,Medium
+43,Male,Self-Pay,Elective,Surgical Recovery,0,0,0,0,0,0,0,0,0,7.5,14.0,0.8,95,72,120,37.0,14,3,Short
+78,Female,Medicare,Emergency,Acute MI,4,1,1,0,1,0,1,0,3,12.0,9.8,2.0,175,108,165,37.4,22,13,Long
+51,Male,Private,Urgent,DVT/PE,1,0,0,0,0,0,0,0,0,10.0,13.0,0.9,98,82,130,37.1,16,5,Medium
+69,Female,Medicaid,Emergency,Pneumonia,2,0,0,0,1,0,0,1,2,15.0,11.2,1.1,120,90,142,38.8,22,7,Medium
+89,Male,Medicare,Emergency,Sepsis,6,1,1,1,1,1,1,0,5,19.0,8.2,4.2,200,118,178,39.5,28,22,Critical
+27,Female,Private,Elective,UTI,0,0,0,0,0,0,0,0,0,7.0,14.5,0.6,85,65,112,37.0,14,1,Short
+60,Male,Private,Emergency,Hip Fracture,1,0,0,0,1,0,0,0,1,8.0,12.0,1.2,108,80,140,37.1,16,7,Medium
+76,Female,Medicare,Emergency,Liver Disease,3,0,1,0,1,0,0,0,2,7.5,10.5,1.8,130,78,148,37.2,18,9,Long
+45,Male,Medicaid,Urgent,Asthma Exacerbation,0,0,0,0,0,0,0,0,0,8.5,14.0,0.8,92,75,120,37.0,18,3,Short
+55,Female,Private,Elective,Diabetes Complications,1,0,1,0,0,0,0,1,2,8.2,12.8,1.1,200,78,130,37.0,16,5,Medium
+83,Male,Medicare,Emergency,COPD,5,0,0,1,1,1,0,0,3,9.2,10.0,2.0,120,82,155,37.4,24,10,Long
+30,Female,Private,Elective,Appendicitis,0,0,0,0,0,0,0,0,0,10.0,15.0,0.7,90,70,115,37.1,14,2,Short
+65,Male,Medicare,Urgent,Cancer Treatment,2,0,0,0,1,0,0,0,1,5.0,11.0,1.3,108,74,138,37.0,16,8,Long
+72,Female,Medicare,Emergency,Kidney Failure,3,1,1,0,1,0,1,0,3,10.2,9.5,3.5,145,92,158,37.5,20,12,Long
+38,Male,Private,Urgent,Trauma,0,0,0,0,0,0,0,0,0,11.0,14.2,0.9,95,85,125,37.0,18,5,Medium
+91,Female,Medicare,Emergency,Heart Failure,6,1,1,1,1,1,0,0,4,12.5,8.5,2.5,170,105,172,37.6,22,18,Critical
+47,Male,Self-Pay,Elective,Cellulitis,0,0,0,0,0,0,0,0,0,9.2,14.5,0.8,88,70,118,37.5,16,3,Short
+57,Female,Medicaid,Emergency,GI Bleeding,1,0,0,0,1,0,0,0,1,10.5,11.8,1.2,135,85,140,37.1,18,6,Medium
+80,Male,Medicare,Emergency,Stroke,4,1,1,0,1,0,0,0,2,9.5,10.2,1.8,120,98,160,37.3,20,12,Long
+33,Female,Private,Elective,Surgical Recovery,0,0,0,0,0,0,0,0,0,7.0,14.2,0.7,90,68,115,37.0,14,3,Short
+68,Male,Medicare,Urgent,Pancreatitis,2,0,1,0,1,0,0,1,3,12.0,11.5,1.4,150,82,145,37.5,20,7,Medium
+86,Female,Medicare,Emergency,Acute MI,5,1,1,1,1,0,1,0,4,11.5,9.0,2.2,180,110,170,37.4,22,15,Critical
+41,Male,Private,Elective,UTI,0,0,0,0,0,0,0,0,0,7.5,14.8,0.7,88,68,115,37.0,14,2,Short
+75,Female,Medicare,Emergency,Pneumonia,3,0,0,1,1,1,0,0,3,14.5,10.5,1.5,125,88,150,38.5,22,9,Long

@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Train Model{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h3><i class="bi bi-cpu me-2"></i>Train a New Model</h3>
+        <p class="text-muted">Select a preprocessed dataset, algorithm, and task type to begin training</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                {% if not datasets %}
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>No preprocessed datasets available.
+                        <a href="{% url 'data_manager:upload' %}">Upload &amp; preprocess a dataset</a> first.
+                    </div>
+                {% else %}
+                <form method="POST" id="trainForm">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Dataset</label>
+                        <select name="dataset" class="form-select" required>
+                            <option value="" disabled selected>Select a dataset</option>
+                            {% for ds in datasets %}
+                            <option value="{{ ds.id }}">{{ ds.name }} ({{ ds.rows }} rows, {{ ds.columns }} cols)</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Task Type</label>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="card h-100 border-primary task-card" onclick="selectTask('classification')">
+                                    <div class="card-body text-center py-4">
+                                        <input type="radio" name="task_type" value="classification" id="taskCls" class="d-none" checked>
+                                        <i class="bi bi-tags fs-1 text-primary"></i>
+                                        <h6 class="mt-2 mb-1">Classification</h6>
+                                        <small class="text-muted">Predict LOS category<br>(Short / Medium / Long / Critical)</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card h-100 task-card" onclick="selectTask('regression')">
+                                    <div class="card-body text-center py-4">
+                                        <input type="radio" name="task_type" value="regression" id="taskReg" class="d-none">
+                                        <i class="bi bi-graph-up fs-1 text-success"></i>
+                                        <h6 class="mt-2 mb-1">Regression</h6>
+                                        <small class="text-muted">Predict exact LOS<br>(number of days)</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Algorithm</label>
+                        <select name="model_type" class="form-select" required id="modelSelect">
+                            <option value="" disabled selected>Select an algorithm</option>
+                            <option value="logistic_regression">Logistic / Linear Regression</option>
+                            <option value="random_forest">Random Forest</option>
+                            <option value="xgboost">XGBoost</option>
+                            <option value="lstm">LSTM (Deep Learning)</option>
+                            <option value="ensemble">Ensemble (Stacking)</option>
+                        </select>
+                        <div class="form-text" id="modelDesc"></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg" id="trainBtn">
+                        <i class="bi bi-play-fill me-2"></i>Start Training
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm bg-light mb-3">
+            <div class="card-body">
+                <h6><i class="bi bi-lightbulb me-2"></i>Training Tips</h6>
+                <ul class="small mb-0">
+                    <li>Start with <strong>Random Forest</strong> for a strong baseline</li>
+                    <li><strong>XGBoost</strong> often achieves top accuracy</li>
+                    <li><strong>LSTM</strong> captures sequential patterns but is slower</li>
+                    <li><strong>Ensemble</strong> combines all models for best results</li>
+                    <li>Training uses 80/20 train-test split with 5-fold CV</li>
+                </ul>
+            </div>
+        </div>
+        <div class="card shadow-sm bg-light">
+            <div class="card-body">
+                <h6><i class="bi bi-clock-history me-2"></i>Estimated Duration</h6>
+                <table class="table table-sm small mb-0">
+                    <tr><td>Logistic/Linear</td><td class="text-end">~5s</td></tr>
+                    <tr><td>Random Forest</td><td class="text-end">~15s</td></tr>
+                    <tr><td>XGBoost</td><td class="text-end">~20s</td></tr>
+                    <tr><td>LSTM</td><td class="text-end">~2 min</td></tr>
+                    <tr><td>Ensemble</td><td class="text-end">~1 min</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading overlay shown during training -->
+<div class="modal fade" id="trainingModal" data-bs-backdrop="static" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-center p-4">
+            <div class="spinner-border text-primary mx-auto mb-3" style="width:3rem;height:3rem;" role="status"></div>
+            <h5>Training in progress&hellip;</h5>
+            <p class="text-muted mb-0">This may take up to several minutes. Please wait.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+function selectTask(task) {
+    document.querySelectorAll('.task-card').forEach(c => c.classList.remove('border-primary','border-3'));
+    if(task === 'classification') {
+        document.getElementById('taskCls').checked = true;
+        document.getElementById('taskCls').closest('.task-card').classList.add('border-primary','border-3');
+    } else {
+        document.getElementById('taskReg').checked = true;
+        document.getElementById('taskReg').closest('.task-card').classList.add('border-primary','border-3');
+    }
+}
+selectTask('classification');
+
+const descs = {
+    'logistic_regression': 'Traditional statistical model. Fast & interpretable. Good baseline.',
+    'random_forest': 'Ensemble of decision trees. Strong accuracy, handles non-linearity.',
+    'xgboost': 'Gradient-boosted trees. Often top performer on structured data.',
+    'lstm': 'Recurrent neural network. Captures complex temporal patterns.',
+    'ensemble': 'Stacking of LR + RF + XGB with meta-learner. Best combined performance.'
+};
+document.getElementById('modelSelect').addEventListener('change', function(){
+    document.getElementById('modelDesc').textContent = descs[this.value] || '';
+});
+
+document.getElementById('trainForm')?.addEventListener('submit', function(){
+    var modal = new bootstrap.Modal(document.getElementById('trainingModal'));
+    modal.show();
+});
+</script>
+{% endblock %}

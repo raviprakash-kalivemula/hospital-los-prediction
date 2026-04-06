@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}SHAP Explainability Dashboard{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <div>
+            <h3><i class="bi bi-lightbulb me-2"></i>Global SHAP Explainability Dashboard</h3>
+            <p class="text-muted mb-0">Understand which features globally influence the production model's predictions</p>
+        </div>
+        <div class="btn-group">
+            <a href="?task=classification" class="btn btn-{% if task_type == 'classification' %}primary{% else %}outline-primary{% endif %}">Classification</a>
+            <a href="?task=regression" class="btn btn-{% if task_type == 'regression' %}primary{% else %}outline-primary{% endif %}">Regression</a>
+        </div>
+    </div>
+</div>
+
+{% if not model_name or model_name == 'None' %}
+<div class="alert alert-warning">
+    <i class="bi bi-exclamation-triangle me-2"></i>No production model available.
+    <a href="{% url 'ml_engine:comparison' %}">Set a production model</a> to view SHAP analysis.
+</div>
+{% else %}
+
+<!-- Model Info -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Production Model</h6>
+                <h4>{{ model_name }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Task Type</h6>
+                <h4>{{ task_type|title }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Recent SHAP Predictions</h6>
+                <h4>{{ recent_predictions|length }}</h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Global SHAP Chart -->
+{% if charts.global_shap %}
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-primary text-white">
+        <h6 class="mb-0"><i class="bi bi-bar-chart me-2"></i>Global Feature Importance (Mean |SHAP|)</h6>
+    </div>
+    <div class="card-body">
+        <p class="text-muted">This chart shows the average absolute SHAP value for each feature across a sample of the training data. Higher values indicate stronger influence on predictions.</p>
+        <div id="globalShapChart"></div>
+    </div>
+</div>
+{% endif %}
+
+{% if charts.error %}
+<div class="alert alert-warning">
+    <i class="bi bi-exclamation-triangle me-2"></i>SHAP analysis encountered an error: {{ charts.error }}
+    <br><small class="text-muted">This can happen with complex models. Try with a simpler model like Random Forest.</small>
+</div>
+{% endif %}
+
+<!-- Feature Importance Table -->
+{% if charts.feature_importance_data %}
+<div class="card shadow-sm mb-4">
+    <div class="card-header"><h6 class="mb-0"><i class="bi bi-table me-2"></i>Feature Importance Values</h6></div>
+    <div class="card-body table-responsive">
+        <table class="table table-hover table-sm">
+            <thead><tr><th>Rank</th><th>Feature</th><th>Mean |SHAP|</th><th>Relative Importance</th></tr></thead>
+            <tbody>
+            {% for feature, importance in charts.feature_importance_data.items %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td><strong>{{ feature }}</strong></td>
+                <td>{{ importance|floatformat:4 }}</td>
+                <td>
+                    <div class="progress" style="height: 20px;">
+                        <div class="progress-bar bg-primary" style="width: {{ importance|floatformat:0 }}%">{{ importance|floatformat:2 }}%</div>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<!-- Explanation -->
+<div class="card shadow-sm">
+    <div class="card-header"><h6 class="mb-0"><i class="bi bi-question-circle me-2"></i>What are SHAP Values?</h6></div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h6>SHAP (SHapley Additive exPlanations)</h6>
+                <p>SHAP values are based on cooperative game theory (Shapley values). They assign each feature an importance value for a particular prediction by computing the average marginal contribution of the feature across all possible coalitions.</p>
+                <ul>
+                    <li><strong>Positive SHAP value</strong> &rarr; feature pushes prediction higher (longer LOS)</li>
+                    <li><strong>Negative SHAP value</strong> &rarr; feature pushes prediction lower (shorter LOS)</li>
+                    <li><strong>Magnitude</strong> &rarr; strength of the feature's influence</li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <h6>Why Explainability Matters in Healthcare</h6>
+                <ul>
+                    <li><strong>Trust:</strong> Clinicians need to understand why a model makes its predictions</li>
+                    <li><strong>Regulation:</strong> Many healthcare AI systems require explanations (FDA, GDPR)</li>
+                    <li><strong>Debugging:</strong> Detect if the model relies on spurious correlations</li>
+                    <li><strong>Fairness:</strong> Ensure the model doesn't discriminate based on protected attributes</li>
+                </ul>
+                <p class="mb-0"><em>This system uses TreeExplainer for tree-based models and KernelExplainer for neural networks, ensuring accurate and efficient explanations.</em></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    {% if charts.global_shap %}
+    try {
+        var chartData = JSON.parse('{{ charts.global_shap|escapejs }}');
+        Plotly.newPlot('globalShapChart', chartData.data, chartData.layout, {responsive: true});
+    } catch(e) { console.warn('SHAP chart error:', e); }
+    {% endif %}
+});
+</script>
+{% endblock %}

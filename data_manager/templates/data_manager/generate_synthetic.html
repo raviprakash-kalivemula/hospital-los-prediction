@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Generate Synthetic Data{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h3><i class="bi bi-magic me-2"></i>Generate Synthetic Hospital Data</h3>
+        <p class="text-muted">Create realistic simulated patient records for training and testing</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label class="form-label">Number of Patient Records</label>
+                        <input type="number" name="n_samples" class="form-control" value="5000" min="100" max="50000">
+                        <div class="form-text">Recommended: 5,000 for quick testing, 20,000+ for robust training.</div>
+                    </div>
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="bi bi-magic me-2"></i>Generate Dataset
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm bg-light">
+            <div class="card-body">
+                <h6><i class="bi bi-info-circle me-2"></i>Generated Features</h6>
+                <ul class="small">
+                    <li><strong>Demographics:</strong> Age, Gender, Insurance</li>
+                    <li><strong>Admission:</strong> Type, Diagnosis (20 categories)</li>
+                    <li><strong>History:</strong> Previous hospitalizations</li>
+                    <li><strong>Comorbidities:</strong> Diabetes, Heart disease, Hypertension, COPD, Kidney disease, Obesity</li>
+                    <li><strong>Lab Results:</strong> WBC, Hemoglobin, Creatinine, Blood Glucose</li>
+                    <li><strong>Vitals:</strong> Heart rate, BP, Temperature, Respiratory rate</li>
+                    <li><strong>Target:</strong> Length of Stay (days) + Category</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

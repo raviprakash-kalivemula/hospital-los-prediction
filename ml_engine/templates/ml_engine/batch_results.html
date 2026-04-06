@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Batch Results{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <div>
+            <h3><i class="bi bi-table me-2"></i>Batch Prediction Results</h3>
+            <p class="text-muted mb-0">{{ results|length }} patients processed</p>
+        </div>
+        <a href="{% url 'ml_engine:download_batch' %}" class="btn btn-success"><i class="bi bi-download me-1"></i>Download CSV</a>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body table-responsive">
+        <table class="table table-hover table-sm align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>Age</th>
+                    <th>Gender</th>
+                    <th>Diagnosis</th>
+                    <th>ICU</th>
+                    {% if results.0.predicted_category %}
+                    <th>Predicted Category</th>
+                    {% else %}
+                    <th>Predicted LOS (days)</th>
+                    {% endif %}
+                    <th>Risk Score</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for r in results %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ r.age|default:"-" }}</td>
+                <td>{% if r.gender == 1 %}M{% else %}F{% endif %}</td>
+                <td>{{ r.diagnosis_code|default:"-" }}</td>
+                <td>{% if r.icu_admission == 1 %}<span class="badge bg-danger">Yes</span>{% else %}No{% endif %}</td>
+                {% if r.predicted_category %}
+                <td><span class="badge bg-primary">{{ r.predicted_category }}</span></td>
+                {% else %}
+                <td><strong>{{ r.predicted_los|floatformat:1 }}</strong></td>
+                {% endif %}
+                <td>
+                    <div class="d-flex align-items-center">
+                        <div class="progress flex-grow-1 me-2" style="height:8px;">
+                            <div class="progress-bar bg-{% if r.risk_score >= 75 %}danger{% elif r.risk_score >= 50 %}warning{% elif r.risk_score >= 25 %}info{% else %}success{% endif %}"
+                                 style="width:{{ r.risk_score }}%"></div>
+                        </div>
+                        <small class="fw-bold">{{ r.risk_score }}</small>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

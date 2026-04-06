@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Preprocess - {{ dataset.name }}{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h3><i class="bi bi-gear me-2"></i>Preprocess Dataset</h3>
+        <p class="text-muted">{{ dataset.name }} ({{ dataset.rows }} rows)</p>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h5>Preprocessing Pipeline</h5>
+        <p>The following steps will be applied:</p>
+
+        <div class="list-group mb-4">
+            <div class="list-group-item">
+                <i class="bi bi-1-circle text-primary me-2"></i>
+                <strong>Remove Duplicates</strong> - Eliminate duplicate rows
+            </div>
+            <div class="list-group-item">
+                <i class="bi bi-2-circle text-primary me-2"></i>
+                <strong>Handle Missing Values</strong> - Median for numeric, mode for categorical, 0 for binary
+            </div>
+            <div class="list-group-item">
+                <i class="bi bi-3-circle text-primary me-2"></i>
+                <strong>Create LOS Category</strong> - Short (0-3), Medium (4-7), Long (8-14), Critical (>14)
+            </div>
+            <div class="list-group-item">
+                <i class="bi bi-4-circle text-primary me-2"></i>
+                <strong>Encode Categorical Variables</strong> - Label encoding for model training
+            </div>
+            <div class="list-group-item">
+                <i class="bi bi-5-circle text-primary me-2"></i>
+                <strong>Scale Numeric Features</strong> - StandardScaler normalization
+            </div>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success btn-lg">
+                <i class="bi bi-play-fill me-2"></i>Run Preprocessing
+            </button>
+            <a href="{% url 'data_manager:preview' dataset.pk %}" class="btn btn-outline-secondary btn-lg ms-2">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Dataset{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h3><i class="bi bi-cloud-upload me-2"></i>Upload Dataset</h3>
+        <p class="text-muted">Upload a CSV file containing hospital patient data</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Dataset Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="e.g., Hospital Patient Data 2024" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description (Optional)</label>
+                        <textarea name="description" class="form-control" rows="3" placeholder="Brief description of the dataset"></textarea>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">CSV File</label>
+                        <input type="file" name="dataset_file" class="form-control" accept=".csv" required>
+                        <div class="form-text">Maximum file size: 50MB. CSV format only.</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-cloud-upload me-2"></i>Upload Dataset
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm bg-light">
+            <div class="card-body">
+                <h6><i class="bi bi-info-circle me-2"></i>Expected Columns</h6>
+                <ul class="small mb-0">
+                    <li>age, gender</li>
+                    <li>admission_type, diagnosis</li>
+                    <li>prev_hospitalizations</li>
+                    <li>icu_admission</li>
+                    <li>diabetes, heart_disease, hypertension</li>
+                    <li>copd, kidney_disease, obesity</li>
+                    <li>wbc_count, hemoglobin, creatinine</li>
+                    <li>blood_glucose</li>
+                    <li>heart_rate, systolic_bp</li>
+                    <li>temperature, respiratory_rate</li>
+                    <li><strong>length_of_stay</strong> (target)</li>
+                    <li>los_category (optional)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}Data Quality - {{ dataset.name }}{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h3><i class="bi bi-clipboard-data me-2"></i>Data Quality Dashboard</h3>
+        <p class="text-muted">{{ dataset.name }}</p>
+    </div>
+</div>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% else %}
+
+<!-- Summary Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm text-center border-start border-primary border-4">
+            <div class="card-body">
+                <h6 class="text-muted small">Total Rows</h6>
+                <h4 class="text-primary">{{ report.shape.rows }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm text-center border-start border-success border-4">
+            <div class="card-body">
+                <h6 class="text-muted small">Total Columns</h6>
+                <h4 class="text-success">{{ report.shape.columns }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm text-center border-start border-warning border-4">
+            <div class="card-body">
+                <h6 class="text-muted small">Missing Values</h6>
+                <h4 class="text-warning">{{ report.total_missing }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm text-center border-start border-danger border-4">
+            <div class="card-body">
+                <h6 class="text-muted small">Duplicates</h6>
+                <h4 class="text-danger">{{ report.duplicates }}</h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="row mb-4">
+    {% if report.charts.los_distribution %}
+    <div class="col-md-6 mb-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div id="los_dist_chart"></div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if report.charts.class_pie %}
+    <div class="col-md-6 mb-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div id="class_pie_chart"></div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if report.charts.age_distribution %}
+    <div class="col-md-6 mb-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div id="age_dist_chart"></div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if report.charts.outlier_chart %}
+    <div class="col-md-6 mb-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div id="outlier_chart"></div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if report.charts.missing_chart %}
+    <div class="col-md-6 mb-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div id="missing_chart"></div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% if report.charts.correlation_heatmap %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div id="correlation_chart"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Numeric Stats Table -->
+{% if report.numeric_stats %}
+<div class="card shadow-sm mb-4">
+    <div class="card-header"><h6 class="mb-0">Numeric Column Statistics</h6></div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-striped table-sm mb-0">
+                <thead><tr><th>Column</th><th>Mean</th><th>Median</th><th>Std</th><th>Min</th><th>Max</th><th>Outliers</th></tr></thead>
+                <tbody>
+                    {% for col, stats in report.numeric_stats.items %}
+                    <tr>
+                        <td>{{ col }}</td>
+                        <td>{{ stats.mean }}</td>
+                        <td>{{ stats.median }}</td>
+                        <td>{{ stats.std }}</td>
+                        <td>{{ stats.min }}</td>
+                        <td>{{ stats.max }}</td>
+                        <td><span class="badge bg-{% if stats.outliers > 0 %}warning{% else %}success{% endif %}">{{ stats.outliers }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    {% if report.charts.los_distribution %}
+    Plotly.newPlot('los_dist_chart', JSON.parse('{{ report.charts.los_distribution|escapejs }}').data, JSON.parse('{{ report.charts.los_distribution|escapejs }}').layout, {responsive: true});
+    {% endif %}
+    {% if report.charts.class_pie %}
+    Plotly.newPlot('class_pie_chart', JSON.parse('{{ report.charts.class_pie|escapejs }}').data, JSON.parse('{{ report.charts.class_pie|escapejs }}').layout, {responsive: true});
+    {% endif %}
+    {% if report.charts.age_distribution %}
+    Plotly.newPlot('age_dist_chart', JSON.parse('{{ report.charts.age_distribution|escapejs }}').data, JSON.parse('{{ report.charts.age_distribution|escapejs }}').layout, {responsive: true});
+    {% endif %}
+    {% if report.charts.outlier_chart %}
+    Plotly.newPlot('outlier_chart', JSON.parse('{{ report.charts.outlier_chart|escapejs }}').data, JSON.parse('{{ report.charts.outlier_chart|escapejs }}').layout, {responsive: true});
+    {% endif %}
+    {% if report.charts.correlation_heatmap %}
+    Plotly.newPlot('correlation_chart', JSON.parse('{{ report.charts.correlation_heatmap|escapejs }}').data, JSON.parse('{{ report.charts.correlation_heatmap|escapejs }}').layout, {responsive: true});
+    {% endif %}
+    {% if report.charts.missing_chart %}
+    Plotly.newPlot('missing_chart', JSON.parse('{{ report.charts.missing_chart|escapejs }}').data, JSON.parse('{{ report.charts.missing_chart|escapejs }}').layout, {responsive: true});
+    {% endif %}
+</script>
+{% endblock %}

@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block title %}AI Recommendations - Prediction #{{ prediction.pk }}{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h3><i class="bi bi-robot me-2"></i>AI Clinical Recommendations</h3>
+        <div>
+            <a href="{% url 'ml_engine:history' %}" class="btn btn-outline-secondary me-2"><i class="bi bi-arrow-left me-1"></i>History</a>
+            <a href="{% url 'visualizations:download_report' prediction.pk %}" class="btn btn-outline-danger"><i class="bi bi-file-pdf me-1"></i>PDF Report</a>
+        </div>
+    </div>
+    <div class="col-12">
+        <p class="text-muted mb-0">Prediction #{{ prediction.pk }} &mdash; {{ prediction.created_at|date:"M d, Y H:i" }}</p>
+    </div>
+</div>
+
+<!-- ============== 1. BED ALLOCATION ============== -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-primary text-white">
+        <h6 class="mb-0"><i class="bi bi-hospital me-2"></i>Bed Allocation Recommendation</h6>
+    </div>
+    <div class="card-body">
+        <div class="row align-items-center">
+            <div class="col-md-3 text-center">
+                <div class="rounded-circle d-inline-flex align-items-center justify-content-center"
+                     style="width:100px;height:100px;background:{{ ai.bed.priority_color }}20;border:3px solid {{ ai.bed.priority_color }}">
+                    <div>
+                        <i class="bi bi-building" style="font-size:2rem;color:{{ ai.bed.priority_color }}"></i><br>
+                        <small class="fw-bold" style="color:{{ ai.bed.priority_color }}">{{ ai.bed.priority }}</small>
+                    </div>
+                </div>
+                <h5 class="mt-2">{{ ai.bed.bed_type }}</h5>
+                <span class="badge" style="background:{{ ai.bed.priority_color }}">Priority: {{ ai.bed.priority }}</span>
+            </div>
+            <div class="col-md-5">
+                <h6>Decision Reasoning</h6>
+                <ul class="list-unstyled mb-2">
+                    {% for r in ai.bed.reasoning %}
+                    <li><i class="bi bi-check-circle text-success me-1"></i>{{ r }}</li>
+                    {% endfor %}
+                </ul>
+                <p class="mb-0"><strong>Estimated Stay:</strong> {{ ai.bed.estimated_stay }}</p>
+            </div>
+            <div class="col-md-4">
+                {% if ai.bed.special_requirements %}
+                <h6>Special Requirements</h6>
+                <ul class="list-group list-group-flush">
+                    {% for req in ai.bed.special_requirements %}
+                    <li class="list-group-item py-1 px-0"><i class="bi bi-exclamation-triangle text-warning me-1"></i>{{ req }}</li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted">No special requirements identified.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============== 2. STAFF ALLOCATION ============== -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-success text-white">
+        <h6 class="mb-0"><i class="bi bi-people me-2"></i>Staff Allocation</h6>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-3 text-center">
+                <div class="border rounded p-3 h-100">
+                    <i class="bi bi-person-badge text-primary" style="font-size:2rem"></i>
+                    <h6 class="mt-2 mb-1">Nurse Ratio</h6>
+                    <h4 class="text-primary">{{ ai.staff.nurse_ratio }}</h4>
+                </div>
+            </div>
+            <div class="col-md-3 text-center">
+                <div class="border rounded p-3 h-100">
+                    <i class="bi bi-clock text-info" style="font-size:2rem"></i>
+                    <h6 class="mt-2 mb-1">Doctor Rounds</h6>
+                    <p class="mb-0 small">{{ ai.staff.doctor_frequency }}</p>
+                </div>
+            </div>
+            <div class="col-md-3 text-center">
+                <div class="border rounded p-3 h-100">
+                    <i class="bi bi-exclamation-circle text-danger" style="font-size:2rem"></i>
+                    <h6 class="mt-2 mb-1">Urgency</h6>
+                    <span class="badge {% if ai.staff.urgency == 'Immediate' %}bg-danger{% elif ai.staff.urgency == 'Within 1 hour' %}bg-warning text-dark{% else %}bg-success{% endif %} fs-6">{{ ai.staff.urgency }}</span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <h6>Specialists Needed</h6>
+                {% if ai.staff.specialists %}
+                <ul class="mb-0">
+                    {% for s in ai.staff.specialists %}
+                    <li>{{ s }}</li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted mb-0">No specialist referral needed</p>
+                {% endif %}
+            </div>
+        </div>
+        {% if ai.staff.support_staff %}
+        <hr>
+        <h6>Support Staff</h6>
+        <div class="d-flex flex-wrap gap-2">
+            {% for ss in ai.staff.support_staff %}
+            <span class="badge bg-light text-dark border">{{ ss }}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% if ai.staff.staffing_notes %}
+        <hr>
+        <h6>Notes</h6>
+        <ul class="mb-0">
+            {% for n in ai.staff.staffing_notes %}
+            <li class="text-muted">{{ n }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+</div>
+
+<!-- ============== 3. EARLY WARNING SYSTEM ============== -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header" style="background:{{ ai.mews.tier_color }};color:#fff">
+        <h6 class="mb-0"><i class="bi bi-exclamation-octagon me-2"></i>Early Warning System (MEWS)</h6>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4">
+                <div id="mewsGauge"></div>
+                <div class="text-center">
+                    <span class="badge fs-6" style="background:{{ ai.mews.tier_color }}">{{ ai.mews.risk_tier }} Risk</span>
+                    <p class="mt-1 mb-0 small text-muted">Deterioration Probability: <strong>{{ ai.mews.deterioration_probability|floatformat:1 }}%</strong></p>
+                    <p class="small text-muted">Monitoring: <strong>{{ ai.mews.monitoring_interval }}</strong></p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div id="mewsBar"></div>
+            </div>
+            <div class="col-md-4">
+                <h6>Recommended Actions</h6>
+                <ul class="list-group list-group-flush">
+                    {% for a in ai.mews.recommended_actions %}
+                    <li class="list-group-item py-1 px-0 small">
+                        <i class="bi bi-arrow-right-circle text-primary me-1"></i>{{ a }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============== 4. PATIENT SIMILARITY ============== -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-info text-white">
+        <h6 class="mb-0"><i class="bi bi-diagram-3 me-2"></i>Patient Similarity Finder</h6>
+    </div>
+    <div class="card-body">
+        {% if ai.similarity.similar_patients %}
+        <div class="row">
+            <div class="col-md-4">
+                {% if ai.charts.similarity_radar %}
+                <div id="similarityRadar"></div>
+                {% endif %}
+                <div class="text-center mt-2">
+                    <p class="mb-1">Searched <strong>{{ ai.similarity.total_records }}</strong> records</p>
+                    <p class="mb-1">Average LOS: <strong>{{ ai.similarity.average_los }} days</strong></p>
+                    <p class="mb-0">Most Common: <strong>{{ ai.similarity.common_category }}</strong></p>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Similarity</th>
+                                <th>Category</th>
+                                <th>LOS (days)</th>
+                                <th>Risk</th>
+                                <th>Age</th>
+                                <th>Comorbidities</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in ai.similarity.similar_patients %}
+                            <tr>
+                                <td><span class="badge bg-{% if p.similarity >= 90 %}success{% elif p.similarity >= 70 %}info{% else %}secondary{% endif %}">{{ p.similarity }}%</span></td>
+                                <td>{{ p.predicted_category }}</td>
+                                <td>{{ p.los_days|floatformat:1 }}</td>
+                                <td>{{ p.risk_score|floatformat:0 }}</td>
+                                <td>{{ p.age }}</td>
+                                <td>{{ p.comorbidity_count }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <i class="bi bi-database-x text-muted" style="font-size:3rem"></i>
+            <p class="text-muted mt-2">No historical patient records yet. Similar patients will appear after more predictions are made.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- ============== 5. READMISSION RISK ============== -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header" style="background:{{ ai.readmission.risk_color }};color:#fff">
+        <h6 class="mb-0"><i class="bi bi-arrow-repeat me-2"></i>30-Day Readmission Risk</h6>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4">
+                <div id="readmissionGauge"></div>
+                <div class="text-center">
+                    <span class="badge fs-6" style="background:{{ ai.readmission.risk_color }}">{{ ai.readmission.risk_level }}</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div id="readmissionFactors"></div>
+            </div>
+            <div class="col-md-4">
+                <h6>Recommendations</h6>
+                <ul class="list-group list-group-flush">
+                    {% for rec in ai.readmission.recommendations %}
+                    <li class="list-group-item py-1 px-0 small">
+                        <i class="bi bi-check2-circle text-success me-1"></i>{{ rec }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Plotly Charts Script -->
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+    function renderChart(id, jsonStr) {
+        var el = document.getElementById(id);
+        if (!el || !jsonStr) return;
+        try {
+            var data = JSON.parse(jsonStr);
+            Plotly.newPlot(id, data.data, data.layout, {responsive: true});
+        } catch(e) { console.warn('Chart error (' + id + '):', e); }
+    }
+    renderChart('mewsGauge', '{{ ai.charts.mews_gauge|escapejs }}');
+    renderChart('mewsBar', '{{ ai.charts.mews_bar|escapejs }}');
+    renderChart('readmissionGauge', '{{ ai.charts.readmission_gauge|escapejs }}');
+    renderChart('readmissionFactors', '{{ ai.charts.readmission_factors|escapejs }}');
+    {% if ai.charts.similarity_radar %}
+    renderChart('similarityRadar', '{{ ai.charts.similarity_radar|escapejs }}');
+    {% endif %}
+});
+</script>
+{% endblock %}

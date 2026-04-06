@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Preview - {{ dataset.name }}{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-8">
+        <h3><i class="bi bi-eye me-2"></i>{{ dataset.name }}</h3>
+        <p class="text-muted">{{ dataset.rows }} rows &times; {{ dataset.columns }} columns | Status: {{ dataset.get_status_display }}</p>
+    </div>
+    <div class="col-4 text-end">
+        {% if not dataset.is_preprocessed %}
+        <a href="{% url 'data_manager:preprocess' dataset.pk %}" class="btn btn-success">
+            <i class="bi bi-gear me-1"></i>Preprocess
+        </a>
+        {% endif %}
+        <a href="{% url 'data_manager:quality' dataset.pk %}" class="btn btn-info">
+            <i class="bi bi-clipboard-data me-1"></i>Quality Report
+        </a>
+    </div>
+</div>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% else %}
+
+<!-- Dataset Info Cards -->
+<div class="row mb-3">
+    <div class="col-md-3">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Rows</h6>
+                <h4 class="text-primary">{{ shape.0 }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Columns</h6>
+                <h4 class="text-success">{{ shape.1 }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Columns with Missing</h6>
+                <h4 class="text-warning">{% widthratio missing.values|length 1 1 %}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Status</h6>
+                <h4><span class="badge bg-{% if dataset.is_preprocessed %}success{% else %}warning{% endif %}">
+                    {% if dataset.is_preprocessed %}Ready{% else %}Raw{% endif %}
+                </span></h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Data Preview -->
+<div class="card shadow-sm mb-3">
+    <div class="card-header">
+        <h6 class="mb-0"><i class="bi bi-table me-2"></i>Data Preview (First 20 Rows)</h6>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            {{ preview_data|safe }}
+        </div>
+    </div>
+</div>
+
+<!-- Statistics -->
+<div class="card shadow-sm mb-3">
+    <div class="card-header">
+        <h6 class="mb-0"><i class="bi bi-calculator me-2"></i>Descriptive Statistics</h6>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            {{ stats|safe }}
+        </div>
+    </div>
+</div>
+
+<!-- Column Info -->
+<div class="card shadow-sm">
+    <div class="card-header">
+        <h6 class="mb-0"><i class="bi bi-list-columns-reverse me-2"></i>Column Types</h6>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            {% for col, dtype in dtypes.items %}
+            <div class="col-md-3 mb-1">
+                <span class="badge bg-secondary me-1">{{ dtype }}</span>
+                <small>{{ col }}</small>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

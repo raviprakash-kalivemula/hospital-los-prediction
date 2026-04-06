@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block title %}Training Run Detail{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <div>
+            <h3><i class="bi bi-cpu me-2"></i>{{ run.get_model_type_display }} — {{ run.get_task_type_display }}</h3>
+            <p class="text-muted mb-0">
+                Trained on <strong>{{ run.dataset.name }}</strong> &middot;
+                {{ run.created_at|date:"M d, Y H:i" }} &middot;
+                <span class="badge bg-{{ run.status }}">{{ run.status }}</span>
+                {% if run.is_production %}<span class="badge bg-success ms-1">Production Model</span>{% endif %}
+            </p>
+        </div>
+        <a href="{% url 'ml_engine:comparison' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back</a>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+    {% if run.task_type == 'classification' %}
+    <div class="col-md-3">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Accuracy</h6>
+                <h2 class="text-primary">{{ run.metrics.accuracy|floatformat:4 }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                <h6 class="text-muted">F1 Score</h6>
+                <h2 class="text-success">{{ run.metrics.f1_score|floatformat:4 }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Precision</h6>
+                <h2 class="text-info">{{ run.metrics.precision|floatformat:4 }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Recall</h6>
+                <h2 class="text-warning">{{ run.metrics.recall|floatformat:4 }}</h2>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-md-4">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                <h6 class="text-muted">MAE (days)</h6>
+                <h2 class="text-primary">{{ run.metrics.mae|floatformat:3 }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                <h6 class="text-muted">RMSE (days)</h6>
+                <h2 class="text-warning">{{ run.metrics.rmse|floatformat:3 }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                <h6 class="text-muted">R&sup2; Score</h6>
+                <h2 class="text-success">{{ run.metrics.r2_score|floatformat:4 }}</h2>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Training Details -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header"><h6 class="mb-0"><i class="bi bi-gear me-2"></i>Training Configuration</h6></div>
+            <div class="card-body">
+                <table class="table table-sm mb-0">
+                    <tr><th>Algorithm</th><td>{{ run.get_model_type_display }}</td></tr>
+                    <tr><th>Task</th><td>{{ run.get_task_type_display }}</td></tr>
+                    <tr><th>Dataset</th><td>{{ run.dataset.name }}</td></tr>
+                    <tr><th>Training Rows</th><td>{{ run.dataset.rows }}</td></tr>
+                    <tr><th>Features</th><td>{{ run.dataset.columns }}</td></tr>
+                    <tr><th>Training Time</th><td>{{ run.training_time|floatformat:1 }} seconds</td></tr>
+                    <tr><th>Created</th><td>{{ run.created_at|date:"M d, Y H:i" }}</td></tr>
+                    <tr><th>Trained By</th><td>{{ run.created_by.get_full_name|default:run.created_by.username }}</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header"><h6 class="mb-0"><i class="bi bi-clipboard-data me-2"></i>Cross-Validation Results</h6></div>
+            <div class="card-body">
+                <table class="table table-sm mb-0">
+                    {% if run.task_type == 'classification' %}
+                    <tr><th>CV Mean Accuracy</th><td>{{ run.metrics.cv_accuracy_mean|floatformat:4|default:"-" }}</td></tr>
+                    <tr><th>CV Std</th><td>{{ run.metrics.cv_accuracy_std|floatformat:4|default:"-" }}</td></tr>
+                    {% else %}
+                    <tr><th>CV Mean R&sup2;</th><td>{{ run.metrics.cv_r2_mean|floatformat:4|default:"-" }}</td></tr>
+                    <tr><th>CV Std</th><td>{{ run.metrics.cv_r2_std|floatformat:4|default:"-" }}</td></tr>
+                    {% endif %}
+                    {% if run.metrics.epochs_trained %}
+                    <tr><th>Epochs Trained</th><td>{{ run.metrics.epochs_trained }}</td></tr>
+                    <tr><th>Final Loss</th><td>{{ run.metrics.final_loss|floatformat:4 }}</td></tr>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hyperparameters -->
+{% if run.hyperparameters %}
+<div class="card shadow-sm mb-4">
+    <div class="card-header"><h6 class="mb-0"><i class="bi bi-sliders me-2"></i>Hyperparameters</h6></div>
+    <div class="card-body">
+        <table class="table table-sm mb-0">
+            {% for key, value in run.hyperparameters.items %}
+            <tr><th>{{ key }}</th><td>{{ value }}</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<!-- Feature Importance Chart -->
+{% if importance_chart %}
+<div class="card shadow-sm mb-4">
+    <div class="card-header"><h6 class="mb-0"><i class="bi bi-list-ol me-2"></i>Feature Importance</h6></div>
+    <div class="card-body">
+        <div id="importanceChart"></div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Confusion Matrix -->
+{% if confusion_chart %}
+<div class="card shadow-sm mb-4">
+    <div class="card-header"><h6 class="mb-0"><i class="bi bi-grid-3x3 me-2"></i>Confusion Matrix</h6></div>
+    <div class="card-body">
+        <div id="confusionChart"></div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Classification Report -->
+{% if run.metrics.classification_report %}
+<div class="card shadow-sm mb-4">
+    <div class="card-header"><h6 class="mb-0"><i class="bi bi-journal-text me-2"></i>Classification Report</h6></div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover">
+                <thead>
+                    <tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>Support</th></tr>
+                </thead>
+                <tbody>
+                    {% for cls, scores in run.metrics.classification_report.items %}
+                    {% if cls != 'accuracy' and cls != 'macro avg' and cls != 'weighted avg' %}
+                    <tr>
+                        <td><strong>{{ cls }}</strong></td>
+                        <td>{{ scores.precision|floatformat:4 }}</td>
+                        <td>{{ scores.recall|floatformat:4 }}</td>
+                        <td>{{ scores.f1-score|floatformat:4 }}</td>
+                        <td>{{ scores.support }}</td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Actions -->
+<div class="d-flex gap-2">
+    {% if not run.is_production %}
+    <form method="POST" action="{% url 'ml_engine:set_production' run.id %}">
+        {% csrf_token %}
+        <button class="btn btn-success"><i class="bi bi-check-circle me-1"></i>Set as Production Model</button>
+    </form>
+    {% endif %}
+    <a href="{% url 'ml_engine:predict' %}" class="btn btn-primary"><i class="bi bi-activity me-1"></i>Make Prediction</a>
+    <form method="POST" action="{% url 'ml_engine:delete_run' run.id %}" onsubmit="return confirm('Delete this training run?')">
+        {% csrf_token %}
+        <button class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i>Delete Run</button>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    {% if importance_chart %}
+    try {
+        var impData = JSON.parse('{{ importance_chart|escapejs }}');
+        Plotly.newPlot('importanceChart', impData.data, impData.layout, {responsive: true});
+    } catch(e) { console.warn('Importance chart error:', e); }
+    {% endif %}
+    {% if confusion_chart %}
+    try {
+        var cmData = JSON.parse('{{ confusion_chart|escapejs }}');
+        Plotly.newPlot('confusionChart', cmData.data, cmData.layout, {responsive: true});
+    } catch(e) { console.warn('Confusion matrix chart error:', e); }
+    {% endif %}
+});
+</script>
+{% endblock %}

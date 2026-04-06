@@ -1,0 +1,89 @@
+<!-- Sidebar Navigation -->
+<nav class="sidebar">
+    <div class="brand">
+        <i class="bi bi-hospital"></i> Hospital LOS
+    </div>
+
+    <ul class="nav flex-column">
+        <!-- Dashboard (all users) -->
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'home' %}">
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+        </li>
+
+        <!-- Data Management -->
+        <div class="nav-section">Data Management</div>
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'data_manager:dataset_list' %}">
+                <i class="bi bi-database"></i> Datasets
+            </a>
+        </li>
+        {% if user.role == 'admin' or user.is_superuser %}
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'data_manager:upload' %}">
+                <i class="bi bi-cloud-upload"></i> Upload Data
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'data_manager:generate_synthetic' %}">
+                <i class="bi bi-magic"></i> Generate Synthetic
+            </a>
+        </li>
+        {% endif %}
+
+        <!-- ML Models -->
+        <div class="nav-section">ML Models</div>
+        {% if user.role == 'admin' or user.is_superuser %}
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'ml_engine:train' %}">
+                <i class="bi bi-gear"></i> Train Model
+            </a>
+        </li>
+        {% endif %}
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'ml_engine:comparison' %}">
+                <i class="bi bi-bar-chart"></i> Compare Models
+            </a>
+        </li>
+
+        <!-- Predictions (all users) -->
+        <div class="nav-section">Predictions</div>
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'ml_engine:predict' %}">
+                <i class="bi bi-clipboard2-pulse"></i> Predict LOS
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'ml_engine:batch_predict' %}">
+                <i class="bi bi-file-earmark-spreadsheet"></i> Batch Predict
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'ml_engine:history' %}">
+                <i class="bi bi-clock-history"></i> History
+            </a>
+        </li>
+
+        <!-- AI Modules -->
+        <div class="nav-section">AI Modules</div>
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'ml_engine:predict' %}">
+                <i class="bi bi-robot"></i> AI Recommendations
+            </a>
+        </li>
+
+        <!-- Analytics (all users) -->
+        <div class="nav-section">Analytics</div>
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'visualizations:dashboard' %}">
+                <i class="bi bi-graph-up"></i> Visualizations
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'visualizations:shap_dashboard' %}">
+                <i class="bi bi-lightbulb"></i> SHAP Analysis
+            </a>
+        </li>
+    </ul>
+</nav>

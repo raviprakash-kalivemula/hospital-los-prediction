@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Hospital LOS Predictor{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h3><i class="bi bi-speedometer2 me-2"></i>Dashboard</h3>
+        <p class="text-muted">Explainable Machine Learning System for Predicting Hospital Length of Stay</p>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card border-start border-primary border-4 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="text-xs text-uppercase text-muted fw-bold">Datasets</div>
+                        <div class="h4 mb-0 fw-bold text-primary">{{ total_datasets|default:"0" }}</div>
+                    </div>
+                    <div class="text-primary opacity-50">
+                        <i class="bi bi-database" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card border-start border-success border-4 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="text-xs text-uppercase text-muted fw-bold">Trained Models</div>
+                        <div class="h4 mb-0 fw-bold text-success">{{ total_training_runs|default:"0" }}</div>
+                    </div>
+                    <div class="text-success opacity-50">
+                        <i class="bi bi-gear" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card border-start border-info border-4 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="text-xs text-uppercase text-muted fw-bold">Production Models</div>
+                        <div class="h4 mb-0 fw-bold text-info">{{ production_models|default:"0" }}</div>
+                    </div>
+                    <div class="text-info opacity-50">
+                        <i class="bi bi-star" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card border-start border-warning border-4 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="text-xs text-uppercase text-muted fw-bold">Total Predictions</div>
+                        <div class="h4 mb-0 fw-bold text-warning">{{ total_predictions|default:"0" }}</div>
+                    </div>
+                    <div class="text-warning opacity-50">
+                        <i class="bi bi-clipboard2-pulse" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h5><i class="bi bi-lightning me-2"></i>Quick Actions</h5>
+    </div>
+    <div class="col-md-3 mb-3">
+        <a href="{% url 'ml_engine:predict' %}" class="card text-decoration-none shadow-sm hover-card h-100">
+            <div class="card-body text-center py-4">
+                <i class="bi bi-clipboard2-pulse text-primary" style="font-size: 2.5rem;"></i>
+                <h6 class="mt-2 text-dark">Predict LOS</h6>
+                <small class="text-muted">Enter patient data</small>
+            </div>
+        </a>
+    </div>
+    {% if user.role == 'admin' or user.is_superuser %}
+    <div class="col-md-3 mb-3">
+        <a href="{% url 'data_manager:upload' %}" class="card text-decoration-none shadow-sm hover-card h-100">
+            <div class="card-body text-center py-4">
+                <i class="bi bi-cloud-upload text-success" style="font-size: 2.5rem;"></i>
+                <h6 class="mt-2 text-dark">Upload Dataset</h6>
+                <small class="text-muted">CSV file upload</small>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3 mb-3">
+        <a href="{% url 'ml_engine:train' %}" class="card text-decoration-none shadow-sm hover-card h-100">
+            <div class="card-body text-center py-4">
+                <i class="bi bi-gear text-info" style="font-size: 2.5rem;"></i>
+                <h6 class="mt-2 text-dark">Train Model</h6>
+                <small class="text-muted">ML training pipeline</small>
+            </div>
+        </a>
+    </div>
+    {% endif %}
+    <div class="col-md-3 mb-3">
+        <a href="{% url 'visualizations:dashboard' %}" class="card text-decoration-none shadow-sm hover-card h-100">
+            <div class="card-body text-center py-4">
+                <i class="bi bi-graph-up text-warning" style="font-size: 2.5rem;"></i>
+                <h6 class="mt-2 text-dark">Visualizations</h6>
+                <small class="text-muted">Charts & analytics</small>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- AI Modules Banner -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-start border-5 border-info">
+            <div class="card-body py-3">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-robot text-info me-3" style="font-size: 2.5rem;"></i>
+                    <div class="flex-grow-1">
+                        <h5 class="mb-1">Advanced AI Clinical Decision Support</h5>
+                        <p class="text-muted mb-0">
+                            5 AI modules automatically run with every prediction: <strong>Bed Allocation</strong>,
+                            <strong>Staff Allocation</strong>, <strong>Early Warning (MEWS)</strong>,
+                            <strong>Patient Similarity</strong>, and <strong>Readmission Risk</strong>.
+                        </p>
+                    </div>
+                    <a href="{% url 'ml_engine:predict' %}" class="btn btn-info text-white ms-3">
+                        <i class="bi bi-clipboard2-pulse me-1"></i>Make Prediction
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-clock-history me-2"></i>Recent Training Runs
+            </div>
+            <div class="card-body p-0">
+                {% if recent_runs %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr><th>Model</th><th>Task</th><th>Status</th><th>Date</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for run in recent_runs %}
+                            <tr>
+                                <td>{{ run.get_model_type_display }}</td>
+                                <td><span class="badge bg-info">{{ run.task_type }}</span></td>
+                                <td>
+                                    {% if run.status == 'completed' %}
+                                    <span class="badge bg-success">Completed</span>
+                                    {% elif run.status == 'training' %}
+                                    <span class="badge bg-warning">Training</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Failed</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ run.created_at|date:"M d, H:i" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3 mb-0">No training runs yet. <a href="{% url 'ml_engine:train' %}">Train a model</a></p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <i class="bi bi-clipboard2-pulse me-2"></i>Recent Predictions
+            </div>
+            <div class="card-body p-0">
+                {% if recent_predictions %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr><th>LOS</th><th>Category</th><th>Risk</th><th>Date</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for pred in recent_predictions %}
+                            <tr>
+                                <td>{{ pred.predicted_los|default:"N/A" }} days</td>
+                                <td>{{ pred.predicted_category|default:"N/A" }}</td>
+                                <td>
+                                    <span class="badge" style="background-color:
+                                        {% if pred.risk_score >= 75 %}#dc3545
+                                        {% elif pred.risk_score >= 50 %}#fd7e14
+                                        {% elif pred.risk_score >= 25 %}#ffc107
+                                        {% else %}#28a745{% endif %}">
+                                        {{ pred.risk_score }}
+                                    </span>
+                                </td>
+                                <td>{{ pred.created_at|date:"M d, H:i" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3 mb-0">No predictions yet. <a href="{% url 'ml_engine:predict' %}">Make a prediction</a></p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

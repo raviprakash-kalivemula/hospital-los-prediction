@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Predict Length of Stay{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h3><i class="bi bi-activity me-2"></i>Predict Patient Length of Stay</h3>
+        <p class="text-muted">Enter patient data to get AI-powered LOS prediction with explainability</p>
+    </div>
+</div>
+
+{% if not has_model %}
+<div class="alert alert-warning">
+    <i class="bi bi-exclamation-triangle me-2"></i>No production model set.
+    <a href="{% url 'ml_engine:comparison' %}">Set a production model</a> first.
+</div>
+{% else %}
+<form method="POST" id="predictForm">
+    {% csrf_token %}
+
+    <!-- Demographics -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header"><h6 class="mb-0"><i class="bi bi-person me-2"></i>Demographics</h6></div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Age</label>
+                    <input type="number" name="age" class="form-control" required min="0" max="120" value="55">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Gender</label>
+                    <select name="gender" class="form-select" required>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Insurance Type</label>
+                    <select name="insurance" class="form-select" required>
+                        <option value="Private">Private</option>
+                        <option value="Medicare">Medicare</option>
+                        <option value="Medicaid">Medicaid</option>
+                        <option value="Self-Pay">Self-Pay</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Number of Previous Admissions</label>
+                    <input type="number" name="prev_hospitalizations" class="form-control" required min="0" max="50" value="1">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admission Details -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header"><h6 class="mb-0"><i class="bi bi-hospital me-2"></i>Admission Details</h6></div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Admission Type</label>
+                    <select name="admission_type" class="form-select" required>
+                        <option value="Emergency">Emergency</option>
+                        <option value="Urgent">Urgent</option>
+                        <option value="Elective">Elective</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Diagnosis</label>
+                    <select name="diagnosis" class="form-select" required>
+                        <option value="Acute MI">Acute MI</option>
+                        <option value="Appendicitis">Appendicitis</option>
+                        <option value="Asthma Exacerbation">Asthma Exacerbation</option>
+                        <option value="Cancer Treatment">Cancer Treatment</option>
+                        <option value="Cellulitis">Cellulitis</option>
+                        <option value="COPD">COPD</option>
+                        <option value="DVT/PE">DVT/PE</option>
+                        <option value="Diabetes Complications">Diabetes Complications</option>
+                        <option value="GI Bleeding">GI Bleeding</option>
+                        <option value="Heart Failure">Heart Failure</option>
+                        <option value="Hip Fracture">Hip Fracture</option>
+                        <option value="Kidney Failure">Kidney Failure</option>
+                        <option value="Liver Disease">Liver Disease</option>
+                        <option value="Pancreatitis">Pancreatitis</option>
+                        <option value="Pneumonia" selected>Pneumonia</option>
+                        <option value="Sepsis">Sepsis</option>
+                        <option value="Stroke">Stroke</option>
+                        <option value="Surgical Recovery">Surgical Recovery</option>
+                        <option value="Trauma">Trauma</option>
+                        <option value="UTI">UTI</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">ICU Admission</label>
+                    <select name="icu_admission" class="form-select" required>
+                        <option value="0">No</option>
+                        <option value="1">Yes</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comorbidities -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header"><h6 class="mb-0"><i class="bi bi-heart-pulse me-2"></i>Comorbidities</h6></div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-2">
+                    <label class="form-label">Diabetes</label>
+                    <select name="diabetes" class="form-select"><option value="0">No</option><option value="1">Yes</option></select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Heart Disease</label>
+                    <select name="heart_disease" class="form-select"><option value="0">No</option><option value="1">Yes</option></select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Hypertension</label>
+                    <select name="hypertension" class="form-select"><option value="0">No</option><option value="1">Yes</option></select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">COPD</label>
+                    <select name="copd" class="form-select"><option value="0">No</option><option value="1">Yes</option></select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Kidney Disease</label>
+                    <select name="kidney_disease" class="form-select"><option value="0">No</option><option value="1">Yes</option></select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Obesity</label>
+                    <select name="obesity" class="form-select"><option value="0">No</option><option value="1">Yes</option></select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lab Results -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header"><h6 class="mb-0"><i class="bi bi-droplet me-2"></i>Lab Results</h6></div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">WBC Count (10&sup3;/&mu;L)</label>
+                    <input type="number" step="0.1" name="wbc_count" class="form-control" value="8.0" required min="1" max="40">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Hemoglobin (g/dL)</label>
+                    <input type="number" step="0.1" name="hemoglobin" class="form-control" value="13.5" required min="3" max="22">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Creatinine (mg/dL)</label>
+                    <input type="number" step="0.01" name="creatinine" class="form-control" value="1.0" required min="0.1" max="20">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Blood Glucose (mg/dL)</label>
+                    <input type="number" step="1" name="blood_glucose" class="form-control" value="100" required min="30" max="600">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vital Signs -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header"><h6 class="mb-0"><i class="bi bi-thermometer-half me-2"></i>Vital Signs</h6></div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Heart Rate (bpm)</label>
+                    <input type="number" name="heart_rate" class="form-control" value="80" required min="30" max="200">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Systolic BP (mmHg)</label>
+                    <input type="number" name="systolic_bp" class="form-control" value="120" required min="60" max="250">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Temperature (&deg;C)</label>
+                    <input type="number" step="0.1" name="temperature" class="form-control" value="37.0" required min="35.0" max="42.0">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Respiratory Rate (breaths/min)</label>
+                    <input type="number" name="respiratory_rate" class="form-control" value="16" required min="8" max="50">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-lg">
+        <i class="bi bi-lightning me-2"></i>Get Prediction
+    </button>
+</form>
+{% endif %}
+{% endblock %}

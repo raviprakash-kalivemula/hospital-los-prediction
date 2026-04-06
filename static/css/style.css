@@ -1,0 +1,266 @@
+/* =============================================
+   Hospital LOS Prediction System – Custom Styles
+   ============================================= */
+
+/* ---------- CSS Variables ---------- */
+:root {
+    --sidebar-width: 260px;
+    --sidebar-bg: #1a1e2e;
+    --sidebar-hover: #2a2f42;
+    --sidebar-active: #3a5bc7;
+    --sidebar-text: #adb5c7;
+    --sidebar-text-active: #ffffff;
+    --topbar-height: 56px;
+}
+
+/* ---------- Global ---------- */
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f0f2f5;
+}
+
+a { text-decoration: none; }
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: var(--sidebar-width);
+    height: 100vh;
+    background: var(--sidebar-bg);
+    color: var(--sidebar-text);
+    z-index: 1040;
+    overflow-y: auto;
+    transition: transform 0.3s ease;
+}
+
+.sidebar .brand {
+    display: flex;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.sidebar .brand i {
+    font-size: 1.5rem;
+    margin-right: .6rem;
+    color: var(--sidebar-active);
+}
+
+.sidebar .nav-section {
+    padding: .75rem 1.25rem .25rem;
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: rgba(255,255,255,.35);
+}
+
+.sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    padding: .6rem 1.25rem;
+    color: var(--sidebar-text);
+    font-size: .88rem;
+    border-radius: 0;
+    transition: all .2s;
+}
+
+.sidebar .nav-link i {
+    width: 22px;
+    text-align: center;
+    margin-right: .65rem;
+    font-size: 1rem;
+}
+
+.sidebar .nav-link:hover {
+    background: var(--sidebar-hover);
+    color: #fff;
+}
+
+.sidebar .nav-link.active {
+    background: var(--sidebar-active);
+    color: var(--sidebar-text-active);
+    font-weight: 600;
+}
+
+/* ---------- Main Content ---------- */
+.main-content {
+    margin-left: var(--sidebar-width);
+    min-height: 100vh;
+}
+
+.main-content .topbar {
+    height: var(--topbar-height);
+    background: #fff;
+    border-bottom: 1px solid #e3e6ec;
+    display: flex;
+    align-items: center;
+    padding: 0 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+}
+
+.main-content .page-body {
+    padding: 1.5rem;
+}
+
+/* ---------- Cards ---------- */
+.card {
+    border: none;
+    border-radius: .6rem;
+}
+
+.card-header {
+    background: #fff;
+    border-bottom: 1px solid #eee;
+    font-weight: 600;
+}
+
+/* Stat cards on home page */
+.stat-card {
+    transition: transform .2s, box-shadow .2s;
+}
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 .5rem 1.5rem rgba(0,0,0,.12) !important;
+}
+
+/* ---------- Tables ---------- */
+.table th {
+    font-weight: 600;
+    font-size: .85rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: #6c757d;
+}
+
+/* ---------- Badge status colors ---------- */
+.badge.bg-completed { background: #28a745 !important; }
+.badge.bg-running   { background: #ffc107 !important; color: #333 !important; }
+.badge.bg-training  { background: #ffc107 !important; color: #333 !important; }
+.badge.bg-pending   { background: #6c757d !important; }
+.badge.bg-failed    { background: #dc3545 !important; }
+.badge.bg-ready     { background: #28a745 !important; }
+.badge.bg-uploaded  { background: #17a2b8 !important; }
+.badge.bg-preprocessing { background: #ffc107 !important; color: #333 !important; }
+.badge.bg-error     { background: #dc3545 !important; }
+
+/* ---------- Auth pages (no sidebar) ---------- */
+.auth-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #1a1e2e 0%, #3a5bc7 100%);
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    border-radius: .75rem;
+}
+
+/* ---------- Task Card selection ---------- */
+.task-card {
+    cursor: pointer;
+    transition: all .2s;
+}
+.task-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 .25rem .75rem rgba(0,0,0,.1);
+}
+
+/* ---------- Sidebar Toggle (mobile) ---------- */
+.sidebar-toggle {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 1.4rem;
+    color: #333;
+    cursor: pointer;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 991.98px) {
+    .sidebar {
+        transform: translateX(-100%);
+    }
+    .sidebar.show {
+        transform: translateX(0);
+    }
+    .main-content {
+        margin-left: 0;
+    }
+    .sidebar-toggle {
+        display: inline-block;
+    }
+    /* Overlay */
+    .sidebar-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,.4);
+        z-index: 1035;
+        display: none;
+    }
+    .sidebar-backdrop.show {
+        display: block;
+    }
+}
+
+/* ---------- Scrollbar ---------- */
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,.15); border-radius: 2px; }
+
+/* ---------- Dark Theme ---------- */
+[data-bs-theme="dark"] body {
+    background: #1a1a2e;
+    color: #e0e0e0;
+}
+[data-bs-theme="dark"] .card {
+    background: #16213e;
+    border-color: #1a1a3e;
+    color: #e0e0e0;
+}
+[data-bs-theme="dark"] .topbar {
+    background: #16213e !important;
+    border-bottom-color: #1a1a3e !important;
+}
+[data-bs-theme="dark"] .table {
+    --bs-table-bg: #16213e;
+    --bs-table-color: #e0e0e0;
+    --bs-table-border-color: #2a2a4e;
+    --bs-table-striped-bg: #1a1e3e;
+}
+[data-bs-theme="dark"] .form-control,
+[data-bs-theme="dark"] .form-select {
+    background-color: #1a1e3e;
+    border-color: #2a2a4e;
+    color: #e0e0e0;
+}
+[data-bs-theme="dark"] .form-control:focus,
+[data-bs-theme="dark"] .form-select:focus {
+    background-color: #1a1e3e;
+    border-color: var(--sidebar-active);
+    color: #e0e0e0;
+}
+[data-bs-theme="dark"] .modal-content {
+    background: #16213e;
+    color: #e0e0e0;
+}
+
+/* ---------- Plotly charts fix ---------- */
+.js-plotly-plot .plotly .modebar { top: 5px !important; right: 5px !important; }
+
+/* ---------- Risk Gauge ---------- */
+#riskGauge { display: block; margin: 0 auto; }
+
+/* ---------- Print ---------- */
+@media print {
+    .sidebar, .topbar, .sidebar-backdrop { display: none !important; }
+    .main-content { margin-left: 0 !important; }
+}
